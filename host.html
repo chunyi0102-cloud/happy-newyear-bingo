@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>主持人控制台</title>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+body { text-align:center; background:black; color:gold; font-size:40px;}
+button { font-size:20px; padding:10px; margin:10px;}
+</style>
+</head>
+<body>
+
+<h1>🎤 新春 Bingo 控制台 🎤</h1>
+<div id="number">--</div>
+
+<button onclick="draw()">抽號</button>
+<button onclick="reset()">重置</button>
+
+<script>
+const socket = io();
+
+function draw(){
+  socket.emit("draw");
+}
+
+function reset(){
+  socket.emit("reset");
+}
+
+socket.on("numberDrawn",(num)=>{
+  document.getElementById("number").innerText=num;
+});
+
+socket.on("winner",(name)=>{
+  alert("🎉 "+name+" 中獎啦!");
+});
+</script>
+
+</body>
+</html>

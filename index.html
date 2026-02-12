@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>新春好運 Bingo</title>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+body { font-family: Arial; text-align:center; background:#C60000; color:#FFD700;}
+.board { display:grid; grid-template-columns: repeat(5,60px); gap:5px; margin:auto;}
+.cell { width:60px; height:60px; background:white; color:black;
+display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.marked { background:gold; }
+button { padding:10px; margin:10px;}
+</style>
+</head>
+<body>
+
+<h2>🧧 新春好運 Bingo 🧧</h2>
+
+<div id="join">
+<input id="name" placeholder="輸入名字">
+<button onclick="joinGame()">加入</button>
+</div>
+
+<div id="game" style="display:none">
+<h3 id="currentNumber">等待開獎...</h3>
+<div class="board" id="board"></div>
+</div>
+
+<script>
+const socket = io();
+let myBoard = [];
+let calledNumbers = [];
+
+function generateBoard() {
+  let nums = [];
+  while (nums.length < 25) {
+    let n = Math.floor(Math.random()*75)+1;
+    if (!nums.includes(n)) nums.push(n);
+  }
+  nums[12] = "福";
+  myBoard = nums;
+  renderBoard();
+}
+
+function renderBoard() {
+  const boardDiv = document.getElementById("board");
+  boardDiv.innerHTML = "";
+  myBoard.forEach(n => {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.innerText = n;
+    if (calledNumbers.includes(n)) cell.classList.add("marked");
+    boardDiv.appendChild(cell);
+  });
+}
+
+function joinGame() {
+  const name = document.getElementById("name").value;
+  if (!name) return alert("請輸入名字");
+  socket.emit("join", name);
+  document.getElementById("join").style.display="none";
+  document.getElementById("game").style.display="block";
+  generateBoard();
+}
+
+socket.on("numberDrawn", (num)=>{
+  calledNumbers.push(num);
+  document.getElementById("currentNumber").innerText="目前號碼: "+num;
+  renderBoard();
+});
+
+socket.on("winner",(name)=>{
+  alert("🎉 恭喜 "+name+" Bingo!");
+});
+</script>
+
+</body>
+</html>
